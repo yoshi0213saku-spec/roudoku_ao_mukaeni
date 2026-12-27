@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>青を迎えに ― 朗読帖</title>
+<style>
+  :root{
+    --bg:#101826; --bg2:#152033; --ink:#f1ebdc; --sub:#a9b5c4;
+    --gold:#e2b765; --line:#2b3b54; --card:#18233a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--ink);
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 9px),
+      linear-gradient(180deg,#17233a,#0b111b);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","MS PMincho",serif;
+    line-height:1.9; -webkit-text-size-adjust:100%; min-height:100vh;
+  }
+  .wrap{max-width:680px; margin:0 auto; padding:18px 18px 170px}
+  .back{
+    display:inline-block; font-size:16px; color:var(--ink); text-decoration:none;
+    border:1px solid var(--line); border-radius:30px; padding:8px 20px; background:rgba(0,0,0,.35);
+  }
+  /* 本の表紙 */
+  .book{position:relative; width:min(66vw,320px); aspect-ratio:15/21; margin:26px auto 8px}
+  .book .edge{position:absolute; top:2%; left:-3.5%; width:5%; height:96%;
+    background:repeating-linear-gradient(90deg,#d8cfbd 0 1px,#a99f8c 1px 2px); border-radius:3px 0 0 3px;
+    box-shadow:-2px 4px 10px rgba(0,0,0,.5)}
+  .book .cover{position:absolute; inset:0; border-radius:6px 3px 3px 6px; overflow:hidden;
+    box-shadow:0 14px 30px rgba(0,0,0,.6), 0 2px 4px rgba(0,0,0,.6)}
+  .book .cover img{position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:cover}
+  .book .spine{position:absolute; top:0; bottom:0; left:0; width:7%;
+    background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.18) 45%,rgba(0,0,0,.25))}
+  .book .vt{position:absolute; top:7%; right:12%; writing-mode:vertical-rl; color:#f3ead6;
+    font-size:min(10.5vw,52px); letter-spacing:.12em; line-height:1; text-shadow:0 2px 6px rgba(0,0,0,.45)}
+  .book .vsub{position:absolute; top:8.5%; right:30%; writing-mode:vertical-rl; color:#e3d6c0;
+    font-size:min(3.6vw,17px); letter-spacing:.32em; padding-right:.6em; border-right:1px solid rgba(243,234,214,.55);
+    line-height:1}
+  .book .author{position:absolute; left:12%; bottom:6%; color:#f3ead6; font-weight:700;
+    font-size:min(4.6vw,22px); letter-spacing:.2em; text-shadow:0 2px 6px rgba(0,0,0,.6)}
+  .book .author span{margin-right:1.2em}
+  .series{text-align:center; color:var(--gold); font-weight:700; letter-spacing:.3em; margin-top:26px; font-size:17px}
+  h1{text-align:center; font-size:min(7vw,32px); margin:4px 0 0; letter-spacing:.08em; font-weight:700; white-space:nowrap}
+  .subtitle{text-align:center; color:var(--sub); font-size:17px; letter-spacing:.08em}
+  .desc{font-size:17px; margin:18px 0 22px; line-height:2}
+  .playall{
+    display:block; width:100%; margin:0 0 24px; padding:16px; font-size:18px; font-family:inherit; font-weight:700;
+    background:linear-gradient(180deg,#e2b264,#c98d3e); color:#2a1d10; border:none; border-radius:40px; letter-spacing:.12em;
+    box-shadow:0 4px 14px rgba(0,0,0,.4);
+  }
+  .list{list-style:none; margin:0 0 26px; padding:0}
+  .list li{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    margin-bottom:10px; padding:12px 14px; display:flex; align-items:center; gap:12px; cursor:pointer;
+  }
+  .list li.now{border-color:var(--gold)}
+  .list .no{font-size:14px; color:var(--gold); min-width:56px}
+  .list .ttl{flex:1; font-size:17px}
+  .list .mark{font-size:13px; color:var(--gold); visibility:hidden}
+  .list li.now .mark{visibility:visible}
+  article{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:22px 20px; margin-bottom:20px; scroll-margin-top:12px; overflow:hidden}
+  .epimg{display:block; width:calc(100% + 40px); margin:-22px -20px 16px; aspect-ratio:16/10; object-fit:cover}
+  article h2{font-size:20px; margin:0 0 4px; font-weight:600}
+  article .era{font-size:14px; color:var(--sub); margin-bottom:12px}
+  article p{margin:0 0 1em; font-size:17px; text-indent:1em; line-height:2.2}
+  article p.q{text-indent:0}
+  article rt{font-size:.55em; color:var(--sub)}
+  article.now{border-color:var(--gold)}
+  .readbtn{
+    font-family:inherit; font-size:15px; padding:6px 16px; border-radius:18px;
+    border:1px solid var(--gold); background:transparent; color:var(--gold); margin-bottom:12px;
+  }
+  footer{font-size:13px; color:var(--sub); text-align:center; margin-top:28px; line-height:1.9}
+  footer .back{margin-top:16px}
+  .player{
+    position:fixed; left:0; right:0; bottom:0; background:rgba(12,18,30,.96);
+    border-top:1px solid var(--line); padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  }
+  .player .in{max-width:680px; margin:0 auto}
+  .player .now-ttl{font-size:14px; margin-bottom:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink)}
+  .player .ctrl{display:flex; align-items:center; gap:10px}
+  .player button{
+    font-family:inherit; font-size:18px; width:46px; height:40px; border-radius:8px;
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+  }
+  .player button.main{background:var(--gold); color:#1b1608; border:none; width:58px}
+  .player input[type=range]{flex:1; accent-color:var(--gold)}
+  .player .time{font-size:12px; color:var(--sub); min-width:76px; text-align:right}
+  .player .msg{font-size:12px; color:var(--gold); min-height:1em}
+
+  .player .head{display:flex; align-items:center; gap:8px; margin-bottom:6px}
+  .player .head .now-ttl{flex:1; min-width:0; margin-bottom:0}
+  .player button.sm{width:auto; height:32px; padding:0 10px; font-size:13px; white-space:nowrap}
+  .player button.sm[aria-pressed="true"]{border-color:var(--gold); color:var(--gold)}
+
+  article p{transition:background-color .6s}
+  article p.cur{background:rgba(226,183,101,.10); border-radius:6px; box-shadow:0 0 0 6px rgba(226,183,101,.10)}
+
+  .book .author{left:9%; bottom:6%; writing-mode:vertical-rl; line-height:1}
+  .book .author span{margin:0 0 .8em}
+  .book .cover{background:linear-gradient(180deg,#14264a,#1d3a63 60%,#0c1626)}
+  /* 背：表紙の右側に、背の丸みの影（右綴じ） */
+  .book .cover{border-radius:3px 6px 6px 3px}
+  .book .cover::after{content:""; position:absolute; top:0; bottom:0; right:0; width:7%; z-index:1; pointer-events:none;
+    background:linear-gradient(270deg,rgba(0,0,0,.45),rgba(255,255,255,.18) 55%,rgba(0,0,0,.25))}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../roudoku_riaru_hondana/">‹ 本棚にもどす</a>
+
+  <div class="book" aria-label="青を迎えにの表紙">
+    <div class="edge"></div>
+    <div class="cover">
+      <div class="vt">青を迎えに</div><div class="author"><span>作</span>中島義健</div>
+      <img src="images/cover.png" alt="青を迎えにの表紙" onerror="this.remove()">
+    </div>
+  </div>
+
+  <div class="series">家族の物語　第一巻</div>
+  <h1>青を迎えに</h1>
+  <div class="subtitle">「はじめに」と全五話</div>
+
+  <p class="desc">大正のころ、信州の山あいの小さな集落。夏の夜、十の梢と五つの正則は、畑に置き忘れてきた馬の「青」を迎えに、真っ暗な山道を歩きだします。作者の父の幼い日をもとにした、姉と弟と一頭の馬の物語です。</p>
+
+  <button class="playall" id="playall">▶ 本をひらいて　読む・聞く</button>
+
+  <ul class="list" id="list"></ul>
+
+  <div id="texts"></div>
+
+  <footer>
+    この物語は、一族のことを記した本をもとに、<br>
+    想像をまじえて綴った創作です。<br>
+    <a class="back" href="../roudoku_riaru_hondana/">‹ 本棚にもどす</a>
+  </footer>
+</div>
+
+<div class="player">
+  <div class="in">
+    <div class="head">
+      <div class="now-ttl" id="nowttl">「本をひらいて　読む・聞く」で続けて聞けます</div>
+      <button class="sm" id="sleep" aria-label="おやすみタイマー" aria-pressed="false">☾ タイマー</button>
+      <button class="sm" id="cont" aria-label="続けて再生" aria-pressed="true">連続</button>
+    </div>
+    <div class="ctrl">
+      <button id="prev" aria-label="前の話">⏮</button>
+      <button id="play" class="main" aria-label="再生">▶</button>
+      <button id="next" aria-label="次の話">⏭</button>
+      <input type="range" id="seek" min="0" max="100" value="0" step="0.1">
+      <span class="time" id="time">0:00 / 0:00</span>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+let EPISODES = [{"no": "はじめに", "title": "青という馬のこと", "era": "", "audio": "audio/00_hajimeni.mp3", "html": "<p>青を迎えに。</p><p>青というのは、馬の名前です。</p><p>大正のころ、信州の山あいに、<ruby>田屋<rt>たや</rt></ruby>という小さな集落がありました。</p><p>電気の明かりもとぼしく、日が落ちれば、道は足もとから闇に沈みます。人は馬とひとつ屋根の下に暮らし、朝は馬のいななきで目を覚ましました。</p><p>この村に、<ruby>梢<rt>こずえ</rt></ruby>と<ruby>正則<rt>まさのり</rt></ruby>という姉と弟がおりました。梢は十、正則は五つ。家で飼っていたかしこい馬が、青でした。</p><p>これは、ある夏の夜、姉と弟が、置き忘れてきた青を迎えに行く物語です。</p><p>正則は、大正六年に生まれた、わたしの父です。一族のことを記した本をもとに、想像をまじえて綴りました。</p><p>父がまだ小さな男の子だった、あの夜の道を、どうぞご一緒にお歩きください。</p>"}, {"no": "第一話", "title": "小さな腰掛", "era": "", "audio": "audio/01_dai1wa.mp3", "html": "<p><ruby>梢<rt>こずえ</rt></ruby>は、母の顔をおぼえていない。</p><p>二つのときに、母は亡くなった。何もわからぬ梢は、冷たくなった母のとなりで、すやすやと眠っていたという。</p><p>それからは、母の里で、祖母のいせに育てられた。やがて父の<ruby>三平<rt>さんぺい</rt></ruby>が迎えにきて、梢は田屋の家へ戻った。新しい母がいて、弟が生まれた。<ruby>正則<rt>まさのり</rt></ruby>である。</p><p class=\"q\">「梢、正則をたのむぞ」</p><p>よちよち歩きの弟をみるのは、姉の仕事になった。梢は正則を背中にくくりつけ、学校へ通った。坂道にかかると、帯が肩にくいこむ。それでも、首すじにかかる弟の寝息は、あたたかかった。</p><p>正則が三つになった、ある日のこと。教室の戸口で、梢は小さくなって頭を下げた。</p><p class=\"q\">「先生、きょうも弟が一緒です」</p><p>先生は何も言わずに出ていくと、小さな<ruby>腰掛<rt>こしかけ</rt></ruby>をひとつ、さげて戻ってきた。そして自分の座布団を二つに折り、その上にのせた。</p><p class=\"q\">「さあ、正則くんの席だ」</p><p>正則は、ちょこんと座った。家では、いっときもじっとしていない子である。それが、ひざに手をそろえ、口をむすんで、黒板を見つめている。</p><p>ここは、ほんとうは自分のいてはいけないところだ。三つの子が、ちゃんとわかっているのだった。</p><p>梢は、帳面の字がにじんで見えた。</p><p>父の三平は、口数の少ない人だった。朝はだれよりも早く起きる。<ruby>囲炉裏<rt>いろり</rt></ruby>の灰でおやきを焼き、まだ寝ている梢の枕もとへ、そっと持ってくる。</p><p class=\"q\">「母さんが起きないうちに、起きろよ」</p><p>ささやく声と、こうばしい匂い。灰をはらって割ると、白い湯気が立った。梢は布団の中で、ふうふうと吹きながら食べた。父は、それを見届けると、だまって<ruby>厩<rt>うまや</rt></ruby>へ行く。</p><p>厩では、青が鼻を鳴らして待っていた。</p><p>朝、父は青を原の畑へひいてゆき、林につないでおく。それを学校帰りに連れて戻るのが、梢の役目だった。正則は、いつもそのあとをついてきた。</p><p>ところが、二年がたった、夏のある日。</p><p>梢も正則も、青のことを、すっかり忘れてしまったのである。</p>"}, {"no": "第二話", "title": "青がいない", "era": "", "audio": "audio/02_dai2wa.mp3", "html": "<p>夏の日が、山のむこうへ落ちた。</p><p>庭先で、<ruby>背負子<rt>しょいこ</rt></ruby>を下ろす音がする。父の三平が、畑から帰ってきたのだ。つづいて、井戸のつるべがきしみ、水の音がした。きれい好きの父は、手足を洗わぬうちは、けっして家に上がらない。</p><p>その足音が、<ruby>厩<rt>うまや</rt></ruby>の前で止まった。</p><p class=\"q\">「青は、どうした」</p><p>梢は、はっと顔を上げた。正則も、箸を持ったまま動かない。</p><p>忘れてきた。原の畑の林に、つないだままだ。</p><p class=\"q\">「梢も正則も、忘れてしまったんですよ。生きものだもの、ひと晩くらい外でもいいでしょうに」</p><p>母がとりなすように言った。だが、父の声は低かった。</p><p class=\"q\">「馬も人も、同じ屋根の下で寝るものだ。青が外なら、今夜はみんな外で寝ろ」</p><p>だれも、口をきかなかった。囲炉裏の火が、ぱちりとはぜた。</p><p>そのとき、正則が立ち上がった。<ruby>草履<rt>ぞうり</rt></ruby>をつかむと、座敷の口から外へとび出していく。</p><p class=\"q\">「おれ、連れに行ってくる」</p><p>五つの子の声が、もう闇の中から聞こえた。</p><p>梢も土間へおりた。</p><p class=\"q\">「待て。外は真っ暗だぞ。原まで行けるものか」</p><p>父が言う。それなら、あんなに怒らなくてもいいのに。梢はそう思ったが、口には出さなかった。青を連れて帰らなければ、今夜はおさまらない。それに、弟をひとりで行かせるわけにはいかなかった。</p><p>表へ出ると、正則が角のところで待っていた。小さな影が、じっとこちらを見ている。</p><p class=\"q\">「姉さん、行こう」</p><p class=\"q\">「うん」</p><p>二人は、ならんで歩きだした。家々の<ruby>灯<rt>あかり</rt></ruby>が、道にうっすらとこぼれている。<ruby>鍬<rt>くわ</rt></ruby>をかついだ隣の<ruby>長雄<rt>ながお</rt></ruby>さんが、畑から帰ってきた。二人に気づかず、そのまま通りすぎてゆく。</p><p>声をかければ、一緒に行ってくれたかもしれない。けれど梢は、だまって正則の手をにぎった。</p><p>にぎり返してきた手は、汗でしめっていた。</p>"}, {"no": "第三話", "title": "闇の道", "era": "", "audio": "audio/03_dai3wa.mp3", "html": "<p>田屋の集落は、すぐに尽きた。</p><p>少し離れて、もう一軒だけ、<ruby>灯<rt>あかり</rt></ruby>のともる家がある。中から、子どもの泣く声がした。母親に叱られて、泣きながら、しきりに何か言いわけをしている。</p><p>正則が振り向いて、にっと笑った。闇の中に、白い歯だけが見えた。</p><p class=\"q\">「叱られてる」</p><p class=\"q\">「うちとおんなじだね」</p><p>梢も、つられて笑った。胸のつかえが、少しだけ軽くなった。</p><p>その灯を過ぎると、もう家はない。原の畑への近道は、細い山道だった。二人ならんでは歩けない。</p><p class=\"q\">「おれが先に行く」</p><p>正則が、前に出た。五つでも、男だと思っているのだ。</p><p>がさり、と草むらが鳴った。何かが逃げていく。梢は息をのんだ。正則の背中も、いっしゅん固くなった。けれど、足は止まらなかった。</p><p>耳もとで、蚊がうなる。どこかで、谷川の音がする。</p><p class=\"q\">「姉さん、川の音がするね」</p><p class=\"q\">「うん。川を右に聞いていけば、道はまちがえないよ」</p><p>目の役に立たない夜は、耳が道しるべだった。</p><p>大きな木の下を抜けると、原へ出た。両側から、とうもろこしの葉が道にたれさがっている。葉のふちは、刃物のようにするどい。二人は腕で顔をかばいながら進んだ。</p><p>どれほど歩いただろう。梢は、ふしぎなことに気がついた。真っ暗だと思っていた闇に、濃いところと、うすいところがある。足もとは墨のように黒い。その先は、いくらか白い。そして空は、もっと白い。</p><p class=\"q\">「正則、上を見てごらん」</p><p class=\"q\">「あ、空のほうが明るい」</p><p class=\"q\">「山の黒いところと、空の白いところ。あのさかいめを見て行こう」</p><p>灯はなくても、夜には夜の明るさがあった。</p><p>二人の足が、少し速くなった。もうすぐ、畑だ。青は、松の木の下で待っているはずだった。</p>"}, {"no": "第四話", "title": "ふ、ふ、ふ", "era": "", "audio": "audio/04_dai4wa.mp3", "html": "<p>畑に着いた。</p><p class=\"q\">「青」</p><p>梢は、小さく呼んだ。返事はない。いつもの松の木のあたりは、しんとしている。</p><p class=\"q\">「姉さん、いないよ」</p><p>正則の声が、ふるえた。</p><p>綱を切って、行ってしまったのだろうか。梢の胸に、去年のことがよみがえった。</p><p>青は、<ruby>北相木<rt>きたあいき</rt></ruby>からもらわれてきた馬である。まだ、とうねっこ、子馬のころだった。かしこい馬で、畑から家のほうへ向けて「田屋の家へ帰れよ」と言えば、ぽこぽこと、ひとりで帰ってゆく。</p><p>ところが去年、いつものように放してやると、青は田屋へは戻らなかった。生まれた家が恋しくなったのか、北相木まで歩いていってしまったのだ。</p><p class=\"q\">「北相木へ、帰っちゃったのかな」</p><p>正則が、ぽつりと言った。</p><p>もし、そうなら。この闇の中を、北相木まではとても行けない。</p><p class=\"q\">「上の段も、見てみよう」</p><p>父が青をつなぐところは、もうひとつあった。上の段の茂みである。</p><p>二人は畑のふちを、手でさぐりながら進んだ。引き抜いた桑の根が、足にあたる。刈られた<ruby>茅<rt>かや</rt></ruby>の株が、草履の裏をつく。空のうす明かりが、そのありかを、かすかに教えてくれた。</p><p>茂みの前で、正則が立ち止まった。胸いっぱいに、息を吸う。</p><p class=\"q\">「あおっ」</p><p>声が、原の闇にひろがって、消えた。</p><p>そのときである。</p><p>ヒ、ヒーン。</p><p class=\"q\">「いたっ。姉さん、あそこだ」</p><p>正則がかけだした。梢も、両手を前にのばして追いかけた。</p><p>ふ、ふ、ふ。</p><p>闇の奥で、青が鼻を鳴らしている。ここだよ、ここにいるよ。そう言っているようだった。</p><p>あと少しというところで、梢は根につまずいて転んだ。その顔に、あたたかい息が、ふうっとかかった。青が、首をのばしていた。</p><p class=\"q\">「ごめんね、青。忘れて、ごめんね」</p><p>梢は、その太い首に抱きついた。草と、汗の匂いがした。</p><p>青は、ずっと、迎えを待っていたのだ。</p>"}, {"no": "第五話", "title": "父の提灯", "era": "", "audio": "audio/05_dai5wa.mp3", "html": "<p>雲が切れて、星が出た。</p><p>正則が先頭を行く。梢がつづく。そのうしろを、青がついてくる。ぽこ、ぽこ、ぽこ。急ぎもせず、二人の歩みに合わせた足音だった。</p><p class=\"q\">「青がいると、こわくないね」</p><p>正則が言った。</p><p class=\"q\">「さっきは、こわかったの」</p><p class=\"q\">「こわくなんか、なかった」</p><p>梢は、だまって笑った。</p><p>とうもろこしの道を抜けたころ、むこうに、小さな<ruby>灯<rt>あかり</rt></ruby>が見えた。ゆらゆらと揺れながら、近づいてくる。<ruby>提灯<rt>ちょうちん</rt></ruby>だった。</p><p class=\"q\">「父さんっ。青、連れてきたよ」</p><p>正則が叫んだ。</p><p>父は、何も言わなかった。提灯を正則に渡し、梢の手から<ruby>手綱<rt>たづな</rt></ruby>をとると、くるりと背を向けて歩きだした。</p><p>すると青の足どりが、がらりと変わった。父を追いこさんばかりに、ぐんぐんと進む。父も足をゆるめない。二人のことなど、忘れてしまったようだった。</p><p>父の歩き方は、人とちがっていた。肩をゆすらず、胸を張り、まっすぐ前だけを見て行く。けっして、うしろを振り返らない。</p><p>ある冬、父が<ruby>諏訪<rt>すわ</rt></ruby>へ働きに出たことがあった。すると先方の人が、父をひと目見て言ったという。</p><p class=\"q\">「中島さん、あなたは、よそで使われるような人ではない。およしなさい」</p><p>それきり父は出稼ぎをやめ、山で炭を焼いた。暮らしは貧しかった。それでも父は、いつもゆったりとかまえていた。</p><p>その背中が、いま、闇の中を遠ざかってゆく。</p><p class=\"q\">「姉さん、早く」</p><p class=\"q\">「待って、正則」</p><p>二人は、転んでは起き、起きてはまた走った。提灯の灯が、正則の手の中で、大きく揺れた。</p><p>父は、振り返らない。</p><p>けれど、と梢は思った。父さんは、提灯を持って、迎えにきてくれた。青だけではない。わたしたちのことも。</p><p>やがて、田屋の灯が見えてきた。</p><p>その夜、厩からは、青が<ruby>藁<rt>わら</rt></ruby>を踏む音がした。馬も人も、みんな同じ屋根の下にいた。</p><p>正則は、草履のあとのついた足のまま、もう寝息を立てていた。</p>"}];
+let NEXT_MSG = '『青を迎えに』を聞き終えました';
+
+const audio = document.getElementById('audio');
+const list = document.getElementById('list');
+const texts = document.getElementById('texts');
+const playBtn = document.getElementById('play');
+const seek = document.getElementById('seek');
+const timeEl = document.getElementById('time');
+const nowttl = document.getElementById('nowttl');
+const msg = document.getElementById('msg');
+let cur = -1;
+let continuous = true;
+
+
+EPISODES.forEach((ep,i)=>{
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="no">${ep.no}</span><span class="ttl">${ep.title}</span><span class="mark">♪ 再生中</span>`;
+  li.onclick = ()=>{ load(i,true); };
+  list.appendChild(li);
+
+  const art = document.createElement('article');
+  art.id = 'ep'+i;
+  art.innerHTML = `<h2>${ep.no}　${ep.title}</h2>${ep.era?`<div class="era">${ep.era}</div>`:''}<button class="readbtn">▶ この話を聞く</button>${ep.html}`;
+  art.querySelector('.readbtn').onclick = ()=>{ load(i,true); };
+  texts.appendChild(art);
+});
+
+function fmt(t){ if(!isFinite(t)) return '0:00'; const m=Math.floor(t/60), s=Math.floor(t%60); return m+':'+String(s).padStart(2,'0'); }
+
+function mark(){
+  [...list.children].forEach((li,i)=>li.classList.toggle('now',i===cur));
+  [...texts.children].forEach((a,i)=>a.classList.toggle('now',i===cur));
+}
+
+function load(i, autoplay){
+  if(i<0 || i>=EPISODES.length) return;
+  try{audio.volume=1}catch(e){}
+  cur = i;
+  msg.textContent = '';
+  audio.src = EPISODES[i].audio;
+  nowttl.textContent = EPISODES[i].no + '　' + EPISODES[i].title;
+  mark();
+  document.getElementById('ep'+i).scrollIntoView({behavior:'smooth', block:'start'});
+  if(autoplay){ audio.play().catch(()=>{}); }
+}
+
+document.getElementById('playall').onclick = ()=>{ load(0,true); };
+playBtn.onclick = ()=>{
+  if(cur<0){ load(0,true); return; }
+  if(audio.paused) audio.play().catch(()=>{}); else audio.pause();
+};
+document.getElementById('prev').onclick = ()=>{ load(Math.max(0,cur-1),true); };
+document.getElementById('next').onclick = ()=>{ if(cur<EPISODES.length-1) load(cur+1,true); };
+
+audio.addEventListener('play', ()=>{ playBtn.textContent='⏸'; });
+audio.addEventListener('pause', ()=>{ playBtn.textContent='▶'; });
+audio.addEventListener('timeupdate', ()=>{
+  if(audio.duration){ seek.value = audio.currentTime/audio.duration*100; }
+  timeEl.textContent = fmt(audio.currentTime)+' / '+fmt(audio.duration);
+});
+seek.addEventListener('input', ()=>{ if(audio.duration) audio.currentTime = seek.value/100*audio.duration; });
+audio.addEventListener('ended', ()=>{
+  if(SLEEP[sleepIdx]===-1){ resetSleep(); playBtn.textContent='▶'; msg.textContent='おやすみなさい'; return; }
+  if(continuous && cur < EPISODES.length-1){ load(cur+1,true); }
+  else { playBtn.textContent='▶'; nowttl.textContent=NEXT_MSG; }
+});
+audio.addEventListener('error', ()=>{
+  if(cur>=0) msg.textContent = 'この話の音声はまだ入っていません（' + EPISODES[cur].audio + '）';
+});
+
+/* ---- 連続（谷にひびくと同じ） ---- */
+document.getElementById('cont').onclick=function(){
+  continuous=!continuous; this.setAttribute('aria-pressed',continuous);
+  msg.textContent=continuous?'終わったら次の話へ進みます':'一話ずつ止まります';
+};
+
+/* ---- おやすみタイマー（谷にひびくと同じ：押すたびに 15分→20分→30分→この話まで→切） ---- */
+const SLEEP=[0,15,20,30,-1];
+let sleepIdx=0, deadline=null, fading=null;
+const sleepBtn=document.getElementById('sleep');
+function resetSleep(){ sleepIdx=0; deadline=null; showSleep(); }
+function showSleep(){
+  const m=SLEEP[sleepIdx]; sleepBtn.setAttribute('aria-pressed',m!==0);
+  sleepBtn.textContent=m===0?'☾ タイマー':m===-1?'☾ この話まで':'☾ 残り'+fmt(Math.max(0,deadline-Date.now())/1000);
+}
+function checkSleep(){
+  if(!deadline||fading) return;
+  if(Date.now()>=deadline){
+    if(audio.paused){ resetSleep(); return; }
+    let v=1; fading=setInterval(()=>{ v-=0.05; try{audio.volume=Math.max(0,v)}catch(e){}
+      if(v<=0){ clearInterval(fading); fading=null; audio.pause(); try{audio.volume=1}catch(e){} resetSleep(); msg.textContent='おやすみなさい'; } },500);
+  }
+}
+sleepBtn.onclick=()=>{
+  if(fading){ clearInterval(fading); fading=null; try{audio.volume=1}catch(e){} }
+  sleepIdx=(sleepIdx+1)%SLEEP.length; const m=SLEEP[sleepIdx];
+  deadline=m>0?Date.now()+m*60000:null; showSleep();
+  msg.textContent=m===0?'タイマーを切りました':m===-1?'いまの話が終わったら止めます':m+'分後にゆっくり止めます';
+};
+setInterval(()=>{ if(deadline) showSleep(); checkSleep(); },1000);
+
+/* ---- 本棚の目次から開いたとき（#ep1 など）、その話を選んでおく ---- */
+function openFromHash(){ const m=location.hash.match(/^#ep(\d+)$/); if(m && EPISODES[+m[1]]) load(+m[1], false); }
+window.addEventListener('hashchange', openFromHash);
+setTimeout(openFromHash, 200);
+
+/* ---- 文字送り：読み上げの進みぐあいに合わせて、本文を少しずつスクロールする ---- */
+(function(){
+  let userAt=0, lastP=null;
+  ['touchstart','touchmove','wheel','keydown'].forEach(ev=>window.addEventListener(ev,()=>{userAt=Date.now();},{passive:true}));
+  function plen(p){ let n=(p.textContent||'').replace(/\s/g,'').length;
+    p.querySelectorAll('rt').forEach(r=>{ n-=(r.textContent||'').length; }); return Math.max(1,n); }
+  function map(art){
+    if(art._map) return art._map;
+    let tot=0; const ps=[...art.querySelectorAll('p')].map(p=>{const l=plen(p); const o={p,start:tot,len:l}; tot+=l; return o;});
+    return art._map={ps,tot};
+  }
+  function frame(){
+    requestAnimationFrame(frame);
+    if(cur<0 || audio.paused || !audio.duration) return;
+    const art=document.getElementById('ep'+cur); if(!art) return;
+    const m=map(art); if(!m.ps.length) return;
+    const pos=Math.min(.999,audio.currentTime/audio.duration)*m.tot;
+    let it=m.ps[m.ps.length-1];
+    for(const o of m.ps){ if(pos<o.start+o.len){ it=o; break; } }
+    if(lastP!==it.p){ if(lastP) lastP.classList.remove('cur'); it.p.classList.add('cur'); lastP=it.p; }
+    if(Date.now()-userAt<5000) return;          // 指で動かしたあとは、5秒間は自動で送らない
+    const f=(pos-it.start)/it.len;
+    const r=it.p.getBoundingClientRect();
+    const y=window.scrollY + r.top + r.height*f;   // いま読んでいるあたり
+    const want=y - window.innerHeight*0.36;        // 画面の上から3分の1あたりに来るように
+    const d=want-window.scrollY;
+    if(Math.abs(d)>2) window.scrollTo(0, window.scrollY + d*0.06);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
