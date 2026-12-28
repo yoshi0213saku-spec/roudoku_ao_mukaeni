@@ -105,6 +105,24 @@
   .book .cover{border-radius:3px 6px 6px 3px}
   .book .cover::after{content:""; position:absolute; top:0; bottom:0; right:0; width:7%; z-index:1; pointer-events:none;
     background:linear-gradient(270deg,rgba(0,0,0,.45),rgba(255,255,255,.18) 55%,rgba(0,0,0,.25))}
+
+  /* 目次：紙色の一枚にして、本文と分ける */
+  .toc{background:linear-gradient(180deg,#f4ecd9,#e9dec4); color:#2b2417; border-radius:8px; padding:20px 18px 16px; margin:0 0 52px; box-shadow:0 8px 22px rgba(0,0,0,.45)}
+  .toc-h{text-align:center; font-size:20px; font-weight:700; letter-spacing:.2em; padding-bottom:10px; border-bottom:3px double #a08a5c}
+  .toc-n{text-align:center; font-size:13px; color:#6b5c3d; margin-top:12px}
+  .toc .list{margin:0}
+  .toc .list li{background:none; border:none; border-bottom:1px dotted #a08a5c; border-radius:0; margin:0; padding:13px 4px; gap:14px}
+  .toc .list li.now{background:rgba(160,120,40,.18)}
+  .toc .list .no{flex:none; min-width:74px; text-align:center; font-size:13px; line-height:1; font-weight:700; color:#f7efdc; background:#28406b; border-radius:4px; padding:7px 4px}
+  .toc .list .ttl{font-size:18px; font-weight:700; line-height:1.5}
+  .toc .list .mark{visibility:visible; flex:none; color:#8a5a12; font-size:13px; font-weight:700}
+  .toc .list .mark::after{content:"▶"}
+  .toc .list li.now .mark::after{content:"♪ この話"}
+  /* 各話の見出し：番号と題名を二段に分ける */
+  article h2{text-align:center; padding:6px 0 16px; margin:0 0 16px; border-bottom:1px solid var(--line)}
+  article h2 .hno{display:block; font-size:14px; color:var(--gold); letter-spacing:.3em; margin-bottom:2px}
+  article h2 .httl{display:block; font-size:24px; font-weight:700; letter-spacing:.08em}
+  article .readbtn{display:block; margin:0 auto 22px}
 </style>
 </head>
 <body>
@@ -127,7 +145,11 @@
 
   <button class="playall" id="playall">▶ 本をひらいて　読む・聞く</button>
 
-  <ul class="list" id="list"></ul>
+  <nav class="toc" aria-label="目次">
+    <div class="toc-h">目　次</div>
+    <ul class="list" id="list"></ul>
+    <div class="toc-n">聞きたい話を押すと、そこから始まります</div>
+  </nav>
 
   <div id="texts"></div>
 
@@ -176,13 +198,13 @@ let continuous = true;
 
 EPISODES.forEach((ep,i)=>{
   const li = document.createElement('li');
-  li.innerHTML = `<span class="no">${ep.no}</span><span class="ttl">${ep.title}</span><span class="mark">♪ 再生中</span>`;
+  li.innerHTML = `<span class="no">${ep.no}</span><span class="ttl">${ep.title}</span><span class="mark"></span>`;
   li.onclick = ()=>{ load(i,true); };
   list.appendChild(li);
 
   const art = document.createElement('article');
   art.id = 'ep'+i;
-  art.innerHTML = `<h2>${ep.no}　${ep.title}</h2>${ep.era?`<div class="era">${ep.era}</div>`:''}<button class="readbtn">▶ この話を聞く</button>${ep.html}`;
+  art.innerHTML = `<h2><span class="hno">${ep.no}</span><span class="httl">${ep.title}</span></h2>${ep.era?`<div class="era">${ep.era}</div>`:''}<button class="readbtn">▶ この話を聞く</button>${ep.html}`;
   art.querySelector('.readbtn').onclick = ()=>{ load(i,true); };
   texts.appendChild(art);
 });
